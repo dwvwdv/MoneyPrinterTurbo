@@ -115,6 +115,18 @@ class MoviePyBackend(BaseRenderBackend):
         used_video_paths: List[str] | None = None,
         progress_callback: Callable[[float], None] | None = None,
     ) -> str:
+        # Forward the batch allocation arguments only when the task passed
+        # them, so a single video calls ``video.combine_videos`` exactly as
+        # before the backend existed (generated video sources rely on that).
+        batch_kwargs = {
+            name: value
+            for name, value in (
+                ("source_usage", source_usage),
+                ("source_groups", source_groups),
+                ("used_video_paths", used_video_paths),
+            )
+            if value is not None
+        }
         return video.combine_videos(
             combined_video_path=combined_video_path,
             video_paths=video_paths,
@@ -126,10 +138,8 @@ class MoviePyBackend(BaseRenderBackend):
             threads=threads,
             clip_speed=clip_speed,
             video_fit_mode=video_fit_mode,
-            source_usage=source_usage,
-            source_groups=source_groups,
-            used_video_paths=used_video_paths,
             progress_callback=progress_callback,
+            **batch_kwargs,
         )
 
     def generate_video(
